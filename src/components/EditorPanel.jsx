@@ -12,6 +12,7 @@ import {
 } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 import { useWorkspaceStore } from '../store/workspaceStore'
+import { EditorToolbar } from './EditorToolbar'
 
 // Match tools like markdowntopdf.com: ATX heading lines are visibly underlined in the editor.
 const markdownEditorHighlight = HighlightStyle.define([
@@ -64,8 +65,10 @@ const lightTheme = EditorView.theme({
   '.cm-gutterElement': { padding: '0 8px 0 4px' },
   '.cm-lineNumbers .cm-gutterElement': { minWidth: '28px', textAlign: 'right' },
   '.cm-activeLineGutter': { background: 'var(--surface-raised)', color: 'var(--text)' },
-  '.cm-activeLine': { background: 'var(--surface-raised)' },
-  '.cm-selectionBackground, ::selection': { background: 'rgba(0, 0, 0, 0.15) !important' },
+  '.cm-activeLine': { background: 'rgba(0, 0, 0, 0.03)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    background: '#bae6fd !important',
+  },
   '.cm-cursor': { borderLeftColor: 'var(--text)' },
   '&.cm-focused': { outline: 'none' },
 }, { dark: false })
@@ -92,9 +95,9 @@ const darkEditorTheme = EditorView.theme({
   '.cm-gutterElement': { padding: '0 8px 0 4px' },
   '.cm-lineNumbers .cm-gutterElement': { minWidth: '28px', textAlign: 'right' },
   '.cm-activeLineGutter': { background: 'var(--surface-raised)', color: 'var(--text)' },
-  '.cm-activeLine': { background: 'var(--surface-raised)' },
-  '.cm-selectionBackground, ::selection': {
-    background: 'rgba(255, 255, 255, 0.12) !important',
+  '.cm-activeLine': { background: 'rgba(255, 255, 255, 0.04)' },
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, ::selection': {
+    background: 'rgba(56, 189, 248, 0.32) !important',
   },
   '.cm-cursor': { borderLeftColor: 'var(--text)' },
   '&.cm-focused': { outline: 'none' },
@@ -245,9 +248,7 @@ export function EditorPanel() {
 
   return (
     <div className="editor-panel">
-      <div className="panel-header">
-        <span className="panel-label">Editor</span>
-      </div>
+      <EditorToolbar viewRef={viewRef} content={content} onContentChange={setContent} />
       <div className="editor-cm-container" ref={containerRef} />
     </div>
   )
