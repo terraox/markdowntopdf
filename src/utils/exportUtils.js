@@ -1,4 +1,7 @@
 import { renderMarkdown } from "./markdownRenderer";
+import { useStyleStore } from "../store/styleStore";
+import { CURATED_FONTS } from "./fontLoader";
+import { COLOR_PALETTES } from "./colorPalettes";
 
 /** Styles HTML used only for PDF generation (not the in-app preview). */
 const LIGHT_PDF_STYLES = `
@@ -175,8 +178,6 @@ const DARK_PDF_STYLES = `
   .mermaid-wrapper { margin: 1.5em 0; background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 16px; text-align: center; }
 `;
 
-const FONT_LINKS = `<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />`;
-
 /** Same printable box for every export — required so light/dark PDFs paginate identically. */
 export function getPdfGenerationOptions() {
   // Use zero margins in Puppeteer to ensure background colors fill the page.
@@ -190,7 +191,42 @@ export function getPdfGenerationOptions() {
 export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document') {
   const body = renderMarkdown(markdownContent);
   const styles = theme === 'dark' ? DARK_PDF_STYLES : LIGHT_PDF_STYLES;
-  return `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>${title}</title>${FONT_LINKS}<style>${styles}</style></head><body>${body}</body></html>`;
+
+  let fontQuery = 'family=Inter:wght@400;500;600;700';
+  let fontName = 'Inter';
+  let headingColor = theme === 'dark' ? '#f8fafc' : '#111827';
+  let linkColor = theme === 'dark' ? '#60a5fa' : '#2563eb';
+
+  try {
+    const styleState = useStyleStore.getState();
+    if (styleState) {
+      const activeFont = CURATED_FONTS.find(
+        (f) => f.name.toLowerCase() === styleState.selectedFont.toLowerCase()
+      );
+      if (activeFont) {
+        fontQuery = activeFont.googleFontQuery;
+        fontName = activeFont.name;
+      }
+      const palette = COLOR_PALETTES.find((p) => p.id === styleState.activePalette);
+      if (palette) {
+        const themeColors = palette[theme] || palette.light;
+        headingColor = themeColors.heading;
+        linkColor = themeColors.link;
+      }
+    }
+  } catch {
+    /* fallback to defaults */
+  }
+
+  const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?${fontQuery}&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />`;
+
+  const dynamicPdfOverrides = `
+    body { font-family: "${fontName}", sans-serif !important; }
+    h1, h2, h3, h4, h5, h6 { color: ${headingColor} !important; font-family: inherit; }
+    a { color: ${linkColor} !important; }
+  `;
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>${title}</title>${fontLinks}<style>${styles}\n${dynamicPdfOverrides}</style></head><body>${body}</body></html>`;
 }
 
 export async function generatePdfBlob(html, pdfOptions = {}) {

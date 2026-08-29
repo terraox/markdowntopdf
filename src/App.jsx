@@ -20,6 +20,7 @@ import { EditorPanel } from './components/EditorPanel'
 import { PreviewPanel } from './components/PreviewPanel'
 import { TabBar } from './components/TabBar'
 import { ExportMenu } from './components/ExportMenu'
+import { StyleSidebar } from './components/StyleSidebar'
 import { Group as PanelGroup, Panel, Separator as PanelResizeHandle } from 'react-resizable-panels'
 import { useWorkspaceStore } from './store/workspaceStore'
 
@@ -138,15 +139,18 @@ function App() {
           {/* ── Panels ── */}
           <main className="editor-layout">
             <TabBar />
-            <PanelGroup direction="horizontal" style={{ flex: 1, minHeight: 0 }}>
-              <Panel defaultSize={50} minSize={20}>
-                <EditorPanel />
-              </Panel>
-              <PanelResizeHandle className="resize-handle" />
-              <Panel defaultSize={50} minSize={20}>
-                <PreviewPanel />
-              </Panel>
-            </PanelGroup>
+            <div className="workspace-main-area">
+              <PanelGroup direction="horizontal" style={{ flex: 1, minHeight: 0 }}>
+                <Panel defaultSize={50} minSize={20}>
+                  <EditorPanel />
+                </Panel>
+                <PanelResizeHandle className="resize-handle" />
+                <Panel defaultSize={50} minSize={20}>
+                  <PreviewPanel />
+                </Panel>
+              </PanelGroup>
+              <StyleSidebar onOpenFineTune={() => {}} />
+            </div>
           </main>
         </div>
       </div>

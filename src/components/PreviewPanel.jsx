@@ -1,7 +1,10 @@
 import { useMemo, useRef, useEffect, useState } from 'react'
 import { useWorkspaceStore } from '../store/workspaceStore'
+import { useStyleStore } from '../store/styleStore'
 import { renderMarkdown } from '../utils/markdownRenderer'
 import { renderMermaidDiagrams } from '../utils/mermaidRenderer'
+import { loadGoogleFont } from '../utils/fontLoader'
+import { COLOR_PALETTES } from '../utils/colorPalettes'
 import { ArrowUpDown } from 'lucide-react'
 
 export function PreviewPanel() {
@@ -79,6 +82,48 @@ export function PreviewPanel() {
     return () => window.removeEventListener('editor-scroll', handleEditorScroll)
   }, [syncScroll])
 
+  const selectedFont = useStyleStore((s) => s.selectedFont)
+  const activePalette = useStyleStore((s) => s.activePalette)
+  const isCustomActive = useStyleStore((s) => s.isCustomActive)
+  const customStyles = useStyleStore((s) => s.customStyles)
+
+  // Ensure selected font is loaded
+  useEffect(() => {
+    loadGoogleFont(selectedFont)
+  }, [selectedFont])
+
+  // Compute active colors from palette or custom styles
+  const currentPalette = useMemo(() => {
+    return COLOR_PALETTES.find((p) => p.id === activePalette) || COLOR_PALETTES[0]
+  }, [activePalette])
+
+  const dynamicStyles = useMemo(() => {
+    const themeKey = isDark ? 'dark' : 'light'
+    const colors = currentPalette[themeKey]
+
+    const headingColor = isCustomActive && customStyles.headingColor
+      ? customStyles.headingColor
+      : colors.heading
+
+    const linkColor = isCustomActive && customStyles.linkColor
+      ? customStyles.linkColor
+      : colors.link
+
+    const bodyFont = isCustomActive && customStyles.bodyFont
+      ? `"${customStyles.bodyFont}", sans-serif`
+      : `"${selectedFont}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+
+    return {
+      fontFamily: bodyFont,
+      '--markdown-font': bodyFont,
+      '--markdown-heading-color': headingColor,
+      '--markdown-link-color': linkColor,
+      '--markdown-accent-color': colors.accent,
+      '--markdown-tip-border': colors.calloutTipBorder,
+      '--markdown-tip-bg': colors.calloutTipBg,
+    }
+  }, [selectedFont, currentPalette, isDark, isCustomActive, customStyles])
+
   return (
     <div className="preview-panel">
       <div className="panel-header">
@@ -95,6 +140,7 @@ export function PreviewPanel() {
       <div
         ref={previewRef}
         className="preview-body markdown-body"
+        style={dynamicStyles}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     </div>

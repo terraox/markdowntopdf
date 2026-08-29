@@ -625,7 +625,8 @@
   margin: 1.5em 0 0.5em;
   line-height: 1.3;
   font-weight: 700;
-  color: var(--text);
+  color: var(--markdown-heading-color, var(--text));
+  font-family: inherit;
 }
 
 .markdown-body h1 {
@@ -648,7 +649,7 @@
 }
 
 .markdown-body a {
-  color: var(--text);
+  color: var(--markdown-link-color, var(--text));
   text-decoration: underline;
 }
 
@@ -1069,4 +1070,371 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ─── Workspace Main Area ───────────────────────────────────── */
+.workspace-main-area {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ─── Style & Typography Sidebar ────────────────────────────── */
+.style-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.style-sidebar-section {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.style-sidebar-section.fine-tune-section {
+  padding: 12px 14px;
+}
+
+.sidebar-scroll-container {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sidebar-scroll-container::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scroll-container::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+/* ─── Fine-Tune Trigger Card ────────────────────────────────── */
+.fine-tune-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 140ms ease;
+}
+
+.fine-tune-card:hover {
+  border-color: var(--text-muted);
+  transform: translateY(-1px);
+}
+
+.fine-tune-card.custom-active {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.fine-tune-header-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fine-tune-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fine-tune-subtitle {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  display: block;
+}
+
+.custom-pill-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  background: #10b981;
+  color: #ffffff;
+  border-radius: 4px;
+}
+
+.fine-tune-chevron {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ─── Section Header ────────────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.section-badge {
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-muted);
+}
+
+/* ─── Category Filter Tabs ──────────────────────────────────── */
+.font-category-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: var(--surface-raised);
+  padding: 3px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.category-tab {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 120ms ease;
+  text-align: center;
+}
+
+.category-tab:hover {
+  color: var(--text);
+}
+
+.category-tab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ─── Font Cards List ───────────────────────────────────────── */
+.font-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.font-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 120ms ease;
+}
+
+.font-card:hover {
+  border-color: var(--text-muted);
+  background: var(--bg);
+}
+
+.font-card.selected {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.08);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+}
+
+.dark .font-card.selected {
+  background: rgba(59, 130, 246, 0.14);
+}
+
+.font-card-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.font-card-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.font-card-subtitle {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.font-card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.font-card-specimen {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.font-card-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #3b82f6;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Color Palette Picker ──────────────────────────────────── */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.palette-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 6px 2px;
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.palette-item:hover {
+  background: var(--surface-raised);
+}
+
+.palette-item.selected {
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+
+.palette-swatch-dual {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  border: 1.5px solid var(--border);
+  position: relative;
+  transition: transform 120ms ease;
+}
+
+.palette-item:hover .palette-swatch-dual {
+  transform: scale(1.08);
+}
+
+.palette-swatch-half {
+  flex: 1;
+  height: 100%;
+}
+
+.palette-check-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.palette-label {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.palette-item.selected .palette-label {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ─── Style Sidebar Footer & Download Button ────────────────── */
+.style-sidebar-footer {
+  padding: 14px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-download-btn {
+  width: 100%;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--text);
+  color: var(--bg);
+  border: none;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.sidebar-download-btn:hover:not(:disabled) {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.sidebar-download-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.sidebar-download-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sidebar-download-btn.success {
+  background: #10b981;
+  color: #ffffff;
+}
+
 
