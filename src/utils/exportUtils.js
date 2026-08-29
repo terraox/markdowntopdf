@@ -65,9 +65,9 @@ const LIGHT_PDF_STYLES = `
   ul, ol { padding-left: 1.5em; margin: 0.75em 0; }
   li { margin: 0.25em 0; }
   a { color: #111827; text-decoration: underline; }
-  .contains-task-list { list-style-type: none; padding-left: 0.5em; }
-  .task-list-item { display: flex; align-items: center; gap: 8px; margin: 0.35em 0; }
-  .task-list-item-checkbox { width: 15px; height: 15px; accent-color: #2563eb; }
+  .contains-task-list { list-style-type: none; padding-left: 0; }
+  .task-list-item { list-style-type: none; position: relative; padding-left: 22px; margin: 0.35em 0; }
+  .task-list-item-checkbox { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; accent-color: #2563eb; margin: 0; }
   .katex-display-block { margin: 1.25em 0; padding: 12px; text-align: center; background: #f9fafb; border-radius: 8px; border: 1px solid #e5e7eb; }
   .callout-card { margin: 1.25em 0; padding: 14px 18px; border-radius: 8px; border-left: 4px solid #3b82f6; background: #eff6ff; }
   .callout-header { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #1e40af; }
@@ -158,9 +158,9 @@ const DARK_PDF_STYLES = `
   ul, ol { padding-left: 1.5em; margin: 0.75em 0; }
   li { margin: 0.25em 0; }
   a { color: #f5f5f5; text-decoration: underline; }
-  .contains-task-list { list-style-type: none; padding-left: 0.5em; }
-  .task-list-item { display: flex; align-items: center; gap: 8px; margin: 0.35em 0; }
-  .task-list-item-checkbox { width: 15px; height: 15px; accent-color: #3b82f6; }
+  .contains-task-list { list-style-type: none; padding-left: 0; }
+  .task-list-item { list-style-type: none; position: relative; padding-left: 22px; margin: 0.35em 0; }
+  .task-list-item-checkbox { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; accent-color: #3b82f6; margin: 0; }
   .katex-display-block { margin: 1.25em 0; padding: 12px; text-align: center; background: #18181b; border-radius: 8px; border: 1px solid #27272a; }
   .callout-card { margin: 1.25em 0; padding: 14px 18px; border-radius: 8px; border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.12); }
   .callout-header { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #60a5fa; }

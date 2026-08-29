@@ -269,7 +269,7 @@ md.renderer.rules.fence = (tokens, idx, options, env, self) => {
 };
 
 // Register plugins
-md.use(taskLists, { enabled: true, label: true, labelAfter: true });
+md.use(taskLists, { enabled: true });
 md.use(mathPlugin);
 md.use(calloutsPlugin);
 
