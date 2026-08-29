@@ -22,6 +22,7 @@ export function StyleSidebar({ onOpenFineTune }) {
     activePalette,
     setActivePalette,
     isCustomActive,
+    customStyles,
   } = useStyleStore()
 
   const { getActiveContent, activeFile, isExporting, setIsExporting } = useWorkspaceStore()
@@ -81,6 +82,36 @@ export function StyleSidebar({ onOpenFineTune }) {
       </div>
 
       <div className="sidebar-scroll-container">
+        {/* ── Active Custom Breakdown (When Custom Active) ── */}
+        {isCustomActive && (
+          <div className="style-sidebar-section custom-summary-section">
+            <div className="section-header">
+              <span className="section-title">Active Overrides</span>
+              <span className="custom-pill-badge">CUSTOM</span>
+            </div>
+            <div className="custom-summary-card">
+              <div className="summary-row">
+                <span className="summary-label">Body:</span>
+                <span className="summary-val">{customStyles.bodyFont || selectedFont}</span>
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">Headings:</span>
+                <span className="summary-val">
+                  {customStyles.headingsMode === 'granular'
+                    ? 'Each level'
+                    : customStyles.headingFont || selectedFont}
+                </span>
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">Layout:</span>
+                <span className="summary-val">
+                  {customStyles.paperSize} • {customStyles.orientation} ({customStyles.margins})
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* ── Typography Section ── */}
         <div className="style-sidebar-section">
           <div className="section-header">

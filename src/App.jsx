@@ -1,5 +1,5 @@
 import './App.css'
-import { useRef, useEffect } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { AnimatedThemeToggler } from './components/AnimatedThemeToggler'
 import {
   SidebarProvider,
@@ -21,11 +21,13 @@ import { PreviewPanel } from './components/PreviewPanel'
 import { TabBar } from './components/TabBar'
 import { ExportMenu } from './components/ExportMenu'
 import { StyleSidebar } from './components/StyleSidebar'
+import { FineTuneDialog } from './components/FineTuneDialog'
 import { Group as PanelGroup, Panel, Separator as PanelResizeHandle } from 'react-resizable-panels'
 import { useWorkspaceStore } from './store/workspaceStore'
 
 function App() {
   const { newFile } = useWorkspaceStore()
+  const [isFineTuneOpen, setIsFineTuneOpen] = useState(false)
   const fileInputRef = useRef(null)
 
   // Detect operating system
@@ -149,9 +151,15 @@ function App() {
                   <PreviewPanel />
                 </Panel>
               </PanelGroup>
-              <StyleSidebar onOpenFineTune={() => {}} />
+              <StyleSidebar onOpenFineTune={() => setIsFineTuneOpen(true)} />
             </div>
           </main>
+
+          {/* ── Fine-Tune Styles Modal ── */}
+          <FineTuneDialog
+            isOpen={isFineTuneOpen}
+            onClose={() => setIsFineTuneOpen(false)}
+          />
         </div>
       </div>
     </SidebarProvider>

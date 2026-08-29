@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { loadGoogleFont } from '../utils/fontLoader'
-import { COLOR_PALETTES } from '../utils/colorPalettes'
+import { loadGoogleFont } from '../utils/fontLoader.js'
+import { COLOR_PALETTES } from '../utils/colorPalettes.js'
 
 const DEFAULT_CUSTOM_STYLES = {
   bodyFont: 'Inter',

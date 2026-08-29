@@ -8,7 +8,13 @@
 
 ## Features
 
-Unlike cloud-based converters, this tool runs entirely on your own machine. Your files never leave your device. There are no upload limits, no subscriptions, and no third-party servers involved. Just clone the repo, run the two commands below, and you have a complete Markdown workspace running locally.
+- **🚀 Core Rendering Engines**: Full support for Mermaid diagrams (flowcharts, sequence charts), LaTeX/KaTeX math formulas, interactive checkboxes, HTML underlines, and styled callout boxes (`> Tip:`, `> Note:`, `> Warning:`).
+- **🎛️ Rich Editor Toolbar**: Formatting bar with text styling (`B`, `I`, `U`, `S`, `<>`), headings (`H1`, `H2`, `H3`), lists, 3x3 table generator, and snippet inserts.
+- **🛠️ Real-Time Issue Banner & Auto-Repair (`✓ Fix`)**: Detects syntax errors (unclosed tags, broken tables, inconsistent lists) and repairs them in one click.
+- **✨ Intelligent Table & Layout Formatter (`✨ Beautify`)**: Formats and aligns Markdown tables with equal column widths, normalizes list indentation, and cleans redundant whitespace.
+- **🎨 Style & Typography Sidebar**: Real-time Google Fonts selector with category filters (`All`, `Sans`, `Serif`, `Mono`), 13 curated typeface cards with live specimens, and 7 dual-swatch color palette presets.
+- **📄 High-Fidelity PDF Export**: Headless Puppeteer export bundling dynamic Google Fonts, vector Mermaid SVGs, KaTeX styles, and custom themes.
+- **🔒 100% Local & Self-Hosted**: Your data never leaves your machine. No cloud uploads, subscriptions, or limits.
 
 ---
 
@@ -16,31 +22,27 @@ Unlike cloud-based converters, this tool runs entirely on your own machine. Your
 
 **markdowntopdf.com** is a single-page file-upload converter. You drop a `.md` file in, get a PDF out, and you're done.
 
-**This product** is a full Markdown IDE — a multi-file workspace with a live editor, real-time preview, project management, and professional PDF/ZIP export. It's not a tool; it's an environment.
+**This product** is a full Markdown IDE — a multi-file workspace with a live editor, rich formatting toolbar, real-time preview, typography/style customizer, and professional PDF/ZIP export. It's not a tool; it's an environment.
 
 ### Feature Comparison
 
 | Feature | **This Product** | markdowntopdf.com |
 |---|---|---|
-| **Live Editor** | CodeMirror 6 with full syntax highlighting | No editor — upload-only |
-| **Real-time Preview** | Instant side-by-side preview as you type | No preview at all |
+| **Live Editor** | CodeMirror 6 with full syntax highlighting & toolbar | No editor — upload-only |
+| **Rich Formatting Toolbar** | Formatting bar, H1–H3, list tools, 3x3 table generator | Not supported |
+| **Syntax Repair (`✓ Fix`)** | One-click auto-repair for unclosed tags, broken tables & lists | Not supported |
+| **Table Beautifier (`✨ Beautify`)** | Auto-aligns Markdown table columns & normalizes layout | Not supported |
+| **Mermaid Diagrams** | Vector SVG diagrams & flowcharts (live preview + PDF export) | Not supported |
+| **LaTeX / KaTeX Equations** | Inline (`$...$`) & display math (`$$...$$`) rendering | Not supported |
+| **Checklists & Callouts** | Interactive task lists & styled alert cards | Basic rendering |
+| **Typography Customizer** | 13 Curated Google Fonts with category filters (Sans, Serif, Mono) | Default browser fonts |
+| **Color Themes** | 7 Curated color palettes with dual-swatch selectors | Not supported |
+| **Real-time Preview** | Instant side-by-side preview synchronized with styles | No preview at all |
 | **Multi-file Support** | Open and manage multiple `.md` files at once | Single file per conversion |
-| **Project / Folder Support** | Upload entire folders, browse file tree in sidebar | Not supported |
-| **Multi-tab Workspace** | Multiple tabs, unsaved indicator, fast switching | Not supported |
-| **PDF Export Quality** | Puppeteer-rendered, print-grade A4 PDF with background, margins, code blocks | Basic conversion, no styling control |
+| **PDF Export Quality** | Puppeteer-rendered, print-grade PDF with vector SVGs & web fonts | Basic conversion |
 | **ZIP Export** | Export full project as ZIP (preserving folder structure) | Not supported |
-| **Drag & Drop** | Drag files or folders directly into the workspace | Single file upload only |
-| **GitHub-Flavored Markdown** | Full GFM support via markdown-it + highlight.js | Basic Markdown rendering |
-| **Code Syntax Highlighting** | highlight.js in editor + preview | Not supported |
 | **Dark / Light Mode** | Animated theme toggle, persisted preference | No theme support |
-| **Resizable Panes** | Editor and preview panels are fully resizable | No layout controls |
-| **Animations & UI Polish** | Framer Motion transitions, hover effects, micro-interactions | Static, plain UI |
-| **Typography** | Inter + JetBrains Mono (Google Fonts) | Browser defaults |
-| **Accessibility** | WCAG AA compliant, keyboard navigable, ARIA roles (via Radix UI) | Not documented |
-| **Self-hosted** | Runs entirely on your machine — no cloud dependency | Files uploaded to third-party servers |
-| **File Privacy** | No cloud upload required | Files sent to external servers |
-| **State Persistence** | Zustand-powered state: open tabs, theme, sidebar, dirty tracking | No state — page reloads reset everything |
-| **Tech Stack** | React + TypeScript, Vite, Tailwind, CodeMirror 6, Puppeteer | Laravel + Vue (basic upload form) |
+| **Self-hosted & Private** | Runs entirely on your machine — no cloud dependency | Files uploaded to third-party servers |
 
 ### Key Differentiators
 

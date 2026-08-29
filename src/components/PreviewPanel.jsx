@@ -87,10 +87,19 @@ export function PreviewPanel() {
   const isCustomActive = useStyleStore((s) => s.isCustomActive)
   const customStyles = useStyleStore((s) => s.customStyles)
 
-  // Ensure selected font is loaded
+  // Ensure selected font and custom fonts are loaded
   useEffect(() => {
     loadGoogleFont(selectedFont)
-  }, [selectedFont])
+    if (isCustomActive) {
+      if (customStyles.bodyFont) loadGoogleFont(customStyles.bodyFont)
+      if (customStyles.headingFont) loadGoogleFont(customStyles.headingFont)
+      if (customStyles.headingsMode === 'granular') {
+        Object.values(customStyles.headings || {}).forEach((h) => {
+          if (h?.font) loadGoogleFont(h.font)
+        })
+      }
+    }
+  }, [selectedFont, isCustomActive, customStyles])
 
   // Compute active colors from palette or custom styles
   const currentPalette = useMemo(() => {
@@ -113,14 +122,45 @@ export function PreviewPanel() {
       ? `"${customStyles.bodyFont}", sans-serif`
       : `"${selectedFont}", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
 
+    const headingFont = isCustomActive && customStyles.headingFont
+      ? `"${customStyles.headingFont}", sans-serif`
+      : bodyFont
+
+    const marginPaddingMap = {
+      Normal: '32px 40px',
+      Compact: '16px 24px',
+      Wide: '48px 64px',
+      None: '8px 12px',
+    }
+
+    const padding = isCustomActive && customStyles.margins
+      ? marginPaddingMap[customStyles.margins] || '32px 40px'
+      : '32px 40px'
+
+    const granularHeadingVars = {}
+    if (isCustomActive && customStyles.headingsMode === 'granular') {
+      ;['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].forEach((lvl) => {
+        const cfg = customStyles.headings?.[lvl]
+        if (cfg?.font) {
+          granularHeadingVars[`--markdown-${lvl}-font`] = `"${cfg.font}", sans-serif`
+        }
+        if (cfg?.color) {
+          granularHeadingVars[`--markdown-${lvl}-color`] = cfg.color
+        }
+      })
+    }
+
     return {
       fontFamily: bodyFont,
+      padding,
       '--markdown-font': bodyFont,
+      '--markdown-heading-font': headingFont,
       '--markdown-heading-color': headingColor,
       '--markdown-link-color': linkColor,
       '--markdown-accent-color': colors.accent,
       '--markdown-tip-border': colors.calloutTipBorder,
       '--markdown-tip-bg': colors.calloutTipBg,
+      ...granularHeadingVars,
     }
   }, [selectedFont, currentPalette, isDark, isCustomActive, customStyles])
 

@@ -180,11 +180,31 @@ const DARK_PDF_STYLES = `
 
 /** Same printable box for every export — required so light/dark PDFs paginate identically. */
 export function getPdfGenerationOptions() {
-  // Use zero margins in Puppeteer to ensure background colors fill the page.
-  // The actual document margins are handled in CSS via @page { margin: 20mm }.
+  let isLandscape = false;
+  let format = 'A4';
+  let displayHeaderFooter = false;
+
+  try {
+    const styleState = useStyleStore.getState();
+    if (styleState?.customStyles) {
+      isLandscape = styleState.customStyles.orientation === 'Landscape';
+      format = styleState.customStyles.paperSize || 'A4';
+      displayHeaderFooter = !!styleState.customStyles.pageNumbers;
+    }
+  } catch {
+    /* fallback to defaults */
+  }
+
   return {
     printBackground: true,
-    margin: { top: "0", right: "0", bottom: "0", left: "0" },
+    landscape: isLandscape,
+    format: format,
+    displayHeaderFooter,
+    footerTemplate: displayHeaderFooter
+      ? `<div style="font-size:9px; text-align:center; width:100%; color:#888; font-family:sans-serif; padding-bottom:5mm;">Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>`
+      : '',
+    headerTemplate: '<div></div>',
+    margin: { top: "0", right: "0", bottom: displayHeaderFooter ? "12mm" : "0", left: "0" },
   };
 }
 
@@ -196,12 +216,14 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
   let fontName = 'Inter';
   let headingColor = theme === 'dark' ? '#f8fafc' : '#111827';
   let linkColor = theme === 'dark' ? '#60a5fa' : '#2563eb';
+  let pageMargin = '20mm';
+  let granularHeadingsCss = '';
 
   try {
     const styleState = useStyleStore.getState();
     if (styleState) {
       const activeFont = CURATED_FONTS.find(
-        (f) => f.name.toLowerCase() === styleState.selectedFont.toLowerCase()
+        (f) => f.name.toLowerCase() === (styleState.customStyles?.bodyFont || styleState.selectedFont).toLowerCase()
       );
       if (activeFont) {
         fontQuery = activeFont.googleFontQuery;
@@ -213,6 +235,33 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
         headingColor = themeColors.heading;
         linkColor = themeColors.link;
       }
+
+      if (styleState.isCustomActive) {
+        const cs = styleState.customStyles;
+        if (cs.bodyColor) headingColor = cs.headingColor || headingColor;
+        if (cs.linkColor) linkColor = cs.linkColor;
+
+        const marginMmMap = {
+          Normal: '20mm',
+          Compact: '10mm',
+          Wide: '30mm',
+          None: '5mm',
+        };
+        if (cs.margins) {
+          pageMargin = marginMmMap[cs.margins] || '20mm';
+        }
+
+        if (cs.headingsMode === 'granular' && cs.headings) {
+          granularHeadingsCss = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+            .map((lvl) => {
+              const cfg = cs.headings[lvl];
+              const f = cfg?.font ? `font-family: "${cfg.font}", sans-serif !important;` : '';
+              const c = cfg?.color ? `color: ${cfg.color} !important;` : '';
+              return `${lvl} { ${f} ${c} }`;
+            })
+            .join('\n');
+        }
+      }
     }
   } catch {
     /* fallback to defaults */
@@ -221,9 +270,11 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
   const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?${fontQuery}&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />`;
 
   const dynamicPdfOverrides = `
+    @page { margin: ${pageMargin}; }
     body { font-family: "${fontName}", sans-serif !important; }
     h1, h2, h3, h4, h5, h6 { color: ${headingColor} !important; font-family: inherit; }
     a { color: ${linkColor} !important; }
+    ${granularHeadingsCss}
   `;
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>${title}</title>${fontLinks}<style>${styles}\n${dynamicPdfOverrides}</style></head><body>${body}</body></html>`;
