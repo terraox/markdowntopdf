@@ -13,20 +13,31 @@ const json = (status, body) =>
     headers: { "Content-Type": "application/json" },
   });
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // Reuse an open browser nobody is connected to; otherwise start one.
+// Right after the previous request disconnects, Cloudflare still reports its
+// browser as connected for a moment. The client sends one request at a time,
+// so a busy browser is about to be free: wait for it rather than launching
+// (launching again within 20 s is rate-limited on the free plan).
 async function getBrowser(env) {
-  try {
-    const sessions = await puppeteer.sessions(env.BROWSER);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    let sessions = [];
+    try {
+      sessions = await puppeteer.sessions(env.BROWSER);
+    } catch {
+      break; // listing failed: fall through to launch
+    }
     for (const s of sessions) {
-      if (s.connectionId) continue; // another request is using it
+      if (s.connectionId) continue; // still marked as in use
       try {
         return await puppeteer.connect(env.BROWSER, s.sessionId);
       } catch {
         /* closed in the meantime: try the next one */
       }
     }
-  } catch {
-    /* listing failed: fall through to launch */
+    if (sessions.length === 0) break; // nothing to wait for
+    await sleep(500);
   }
   return puppeteer.launch(env.BROWSER);
 }
