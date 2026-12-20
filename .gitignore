@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 start.sh
 deployment.MD
+
+# Cloudflare Wrangler local state
+.wrangler

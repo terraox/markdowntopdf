@@ -212,12 +212,12 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
   const body = renderMarkdown(markdownContent);
   const styles = theme === 'dark' ? DARK_PDF_STYLES : LIGHT_PDF_STYLES;
 
-  let fontQuery = 'family=Inter:wght@400;500;600;700';
   let fontName = 'Inter';
   let headingColor = theme === 'dark' ? '#f8fafc' : '#111827';
   let linkColor = theme === 'dark' ? '#60a5fa' : '#2563eb';
   let pageMargin = '20mm';
   let granularHeadingsCss = '';
+  const uniqueFontQueries = new Set(['family=Inter:wght@400;500;600;700']);
 
   try {
     const styleState = useStyleStore.getState();
@@ -226,7 +226,7 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
         (f) => f.name.toLowerCase() === (styleState.customStyles?.bodyFont || styleState.selectedFont).toLowerCase()
       );
       if (activeFont) {
-        fontQuery = activeFont.googleFontQuery;
+        uniqueFontQueries.add(activeFont.googleFontQuery);
         fontName = activeFont.name;
       }
       const palette = COLOR_PALETTES.find((p) => p.id === styleState.activePalette);
@@ -240,6 +240,11 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
         const cs = styleState.customStyles;
         if (cs.bodyColor) headingColor = cs.headingColor || headingColor;
         if (cs.linkColor) linkColor = cs.linkColor;
+
+        if (cs.headingFont) {
+          const hf = CURATED_FONTS.find((f) => f.name.toLowerCase() === cs.headingFont.toLowerCase());
+          if (hf) uniqueFontQueries.add(hf.googleFontQuery);
+        }
 
         const marginMmMap = {
           Normal: '20mm',
@@ -255,6 +260,10 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
           granularHeadingsCss = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
             .map((lvl) => {
               const cfg = cs.headings[lvl];
+              if (cfg?.font) {
+                const gf = CURATED_FONTS.find((f) => f.name.toLowerCase() === cfg.font.toLowerCase());
+                if (gf) uniqueFontQueries.add(gf.googleFontQuery);
+              }
               const f = cfg?.font ? `font-family: "${cfg.font}", sans-serif !important;` : '';
               const c = cfg?.color ? `color: ${cfg.color} !important;` : '';
               return `${lvl} { ${f} ${c} }`;
@@ -267,7 +276,21 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
     /* fallback to defaults */
   }
 
-  const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?${fontQuery}&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />`;
+  const queryStrings = Array.from(uniqueFontQueries).join('&');
+  const fontLinks = `<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?${queryStrings}&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />`;
+
+  const mermaidScript = `
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+      if (window.mermaid) {
+        mermaid.initialize({
+          startOnLoad: true,
+          theme: '${theme === 'dark' ? 'dark' : 'default'}',
+          securityLevel: 'loose'
+        });
+      }
+    </script>
+  `;
 
   const dynamicPdfOverrides = `
     @page { margin: ${pageMargin}; }
@@ -277,17 +300,51 @@ export function buildPdfHtml(markdownContent, theme = 'light', title = 'Document
     ${granularHeadingsCss}
   `;
 
-  return `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>${title}</title>${fontLinks}<style>${styles}\n${dynamicPdfOverrides}</style></head><body>${body}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8" /><title>${title}</title>${fontLinks}<style>${styles}\n${dynamicPdfOverrides}</style></head><body>${body}${mermaidScript}</body></html>`;
 }
 
-export async function generatePdfBlob(html, pdfOptions = {}) {
-  const res = await fetch("http://localhost:6001/api/generate-pdf", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ html, options: pdfOptions }),
+// Dev: the local Express server (server/). Deployed: the Cloudflare Worker on the same site.
+const PDF_ENDPOINT = import.meta.env.DEV
+  ? "http://localhost:6001/api/generate-pdf"
+  : "/api/generate-pdf";
+
+/** Hint shown when an export fails. */
+export const PDF_SERVER_HINT = import.meta.env.DEV
+  ? "Make sure the PDF server is running:\ncd server && node server.js"
+  : "Please try again in a moment.";
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// One PDF at a time: the deployed Worker reuses a single browser per export.
+let queue = Promise.resolve();
+
+/**
+ * @param {object} [opts]
+ * @param {boolean} [opts.keepOpen] true when more PDFs of the same export follow,
+ *   so the Worker keeps its browser for them instead of closing it.
+ */
+export function generatePdfBlob(html, pdfOptions = {}, { keepOpen = false } = {}) {
+  const run = queue.then(async () => {
+    // Free Cloudflare plan: a new browser may start once every 20 s, so retry a few times.
+    for (let attempt = 0; ; attempt++) {
+      const res = await fetch(PDF_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ html, options: pdfOptions, keepOpen }),
+      });
+      if (res.status === 429 && attempt < 5) {
+        await sleep(6000);
+        continue;
+      }
+      if (!res.ok) {
+        const detail = await res.json().then((b) => b.error).catch(() => null);
+        throw new Error(detail ? `${detail} (${res.status})` : `Server error: ${res.status}`);
+      }
+      return res.blob();
+    }
   });
-  if (!res.ok) throw new Error(`Server error: ${res.status}`);
-  return res.blob();
+  queue = run.catch(() => {});
+  return run;
 }
 
 export function downloadBlob(blob, filename) {

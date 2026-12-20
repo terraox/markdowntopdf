@@ -8,6 +8,7 @@ import {
   downloadBlob,
   mdNameToPdf,
   getPdfGenerationOptions,
+  PDF_SERVER_HINT,
 } from '../utils/exportUtils'
 
 export function ExportMenu() {
@@ -33,65 +34,62 @@ export function ExportMenu() {
     try {
       await fn()
     } catch (err) {
-      alert(`Export failed: ${err.message}\n\nMake sure the PDF server is running:\ncd server && node server.js`)
+      alert(`Export failed: ${err.message}\n\n${PDF_SERVER_HINT}`)
     } finally {
       setIsExporting(false)
       setStatus(null)
     }
   }
 
+  // Every (file, theme) pair to export, in order. PDFs are generated one at a
+  // time and all but the last ask the server to keep its browser open.
+  const buildJobs = (fileEntries) => {
+    const themesToExport = theme === 'both' ? ['light', 'dark'] : [theme]
+    return fileEntries.flatMap(([filename, content], fileIndex) =>
+      themesToExport.map((t) => ({
+        filename,
+        content,
+        fileIndex,
+        t,
+        suffix: theme === 'both' ? `-${t}` : '',
+      })),
+    )
+  }
+
+  const runJobs = async (jobs, onProgress, onPdf) => {
+    for (let i = 0; i < jobs.length; i++) {
+      const job = jobs[i]
+      onProgress(job)
+      const title = job.filename.replace(/\.mdx?$/, '')
+      const html = buildPdfHtml(job.content, job.t, title)
+      const blob = await generatePdfBlob(html, getPdfGenerationOptions(job.t), {
+        keepOpen: i < jobs.length - 1,
+      })
+      await onPdf(job, blob)
+    }
+  }
+
+  // Slight gap between downloads so the browser does not block them
+  const downloadWithGap = async (job, blob) => {
+    downloadBlob(blob, mdNameToPdf(job.filename, job.suffix))
+    await new Promise((r) => setTimeout(r, 300))
+  }
+
   // ── Option 1: current file → PDF ──────────────────────────────
   const exportCurrent = () => withExporting(async () => {
-    const themesToExport = theme === 'both' ? ['light', 'dark'] : [theme]
-    const content = getActiveContent()
-    const fileName = activeFile ?? 'document.md'
-
-    setStatus(`Exporting…`)
-    
-    // Generate PDFs in parallel for speed
-    const generateTasks = themesToExport.map(async (t) => {
-      const title = fileName.replace(/\.mdx?$/, "")
-      const html = buildPdfHtml(content, t, title)
-      const blob = await generatePdfBlob(html, getPdfGenerationOptions(t))
-      return { t, blob }
-    })
-    
-    const results = await Promise.all(generateTasks)
-    
-    // Download them sequentially but they were generated in parallel
-    for (const { t, blob } of results) {
-      const suffix = theme === 'both' ? `-${t}` : ''
-      downloadBlob(blob, mdNameToPdf(fileName, suffix))
-      if (themesToExport.length > 1) {
-        await new Promise((r) => setTimeout(r, 300)) // slight gap to avoid browser blocking multiple downloads
-      }
-    }
+    const jobs = buildJobs([[activeFile ?? 'document.md', getActiveContent()]])
+    await runJobs(jobs, () => setStatus('Exporting…'), downloadWithGap)
   })
 
   // ── Option 2: all files → ZIP of PDFs ─────────────────────────
   const exportAllZip = () => withExporting(async () => {
     const entries = Object.entries(files)
     const zip = new JSZip()
-    const themesToExport = theme === 'both' ? ['light', 'dark'] : [theme]
-
-    for (let i = 0; i < entries.length; i++) {
-      const [filename, content] = entries[i]
-      setStatus(`Generating ${i + 1}/${entries.length}: ${filename}`)
-      
-      const generateTasks = themesToExport.map(async (t) => {
-        const title = filename.replace(/\.mdx?$/, "")
-        const html = buildPdfHtml(content, t, title)
-        const blob = await generatePdfBlob(html, getPdfGenerationOptions(t))
-        return { t, blob }
-      })
-      
-      const results = await Promise.all(generateTasks)
-      
-      for (const { t, blob } of results) {
-        const suffix = theme === 'both' ? `-${t}` : ''
-        zip.file(mdNameToPdf(filename, suffix), blob)
-      }
-    }
+    await runJobs(
+      buildJobs(entries),
+      (job) => setStatus(`Generating ${job.fileIndex + 1}/${entries.length}: ${job.filename}`),
+      (job, blob) => zip.file(mdNameToPdf(job.filename, job.suffix), blob),
+    )
     setStatus('Building ZIP…')
     const zipBlob = await zip.generateAsync({ type: 'blob' })
     downloadBlob(zipBlob, `markdowntopdf-export${theme !== 'both' ? `-${theme}` : ''}.zip`)
@@ -100,27 +98,11 @@ export function ExportMenu() {
   // ── Option 3: all files → individual PDF downloads ────────────
   const exportAllIndividual = () => withExporting(async () => {
     const entries = Object.entries(files)
-    const themesToExport = theme === 'both' ? ['light', 'dark'] : [theme]
-
-    for (let i = 0; i < entries.length; i++) {
-      const [filename, content] = entries[i]
-      setStatus(`Downloading ${i + 1}/${entries.length}: ${filename}`)
-      
-      const generateTasks = themesToExport.map(async (t) => {
-        const title = filename.replace(/\.mdx?$/, "")
-        const html = buildPdfHtml(content, t, title)
-        const blob = await generatePdfBlob(html, getPdfGenerationOptions(t))
-        return { t, blob }
-      })
-      
-      const results = await Promise.all(generateTasks)
-      
-      for (const { t, blob } of results) {
-        const suffix = theme === 'both' ? `-${t}` : ''
-        downloadBlob(blob, mdNameToPdf(filename, suffix))
-        await new Promise((r) => setTimeout(r, 300))
-      }
-    }
+    await runJobs(
+      buildJobs(entries),
+      (job) => setStatus(`Downloading ${job.fileIndex + 1}/${entries.length}: ${job.filename}`),
+      downloadWithGap,
+    )
   })
 
   const busy = isExporting

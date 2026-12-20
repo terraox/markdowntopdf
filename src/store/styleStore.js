@@ -29,7 +29,7 @@ export const useStyleStore = create(
     (set, get) => ({
       selectedFont: 'Inter',
       fontCategory: 'all', // 'all' | 'sans' | 'serif' | 'mono'
-      activePalette: 'default',
+      activePalette: 'teal',
       isCustomActive: false,
       customStyles: { ...DEFAULT_CUSTOM_STYLES },
 
@@ -58,7 +58,7 @@ export const useStyleStore = create(
       resetToDefaults: () =>
         set({
           selectedFont: 'Inter',
-          activePalette: 'default',
+          activePalette: 'teal',
           isCustomActive: false,
           customStyles: { ...DEFAULT_CUSTOM_STYLES },
         }),

@@ -8,7 +8,8 @@ const PORT = process.env.PORT || 6001;
 // ── Middleware ──────────────────────────────────────────────────
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+    // Any local port: the dev frontend falls back to the next free port when 5173 is taken
+    origin: /^http:\/\/(localhost|127\.0\.0\.1):\d+$/,
     methods: ["GET", "POST"],
   }),
 );

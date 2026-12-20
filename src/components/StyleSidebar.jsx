@@ -8,6 +8,7 @@ import { Type, Palette, Download, Sliders, ChevronRight, Check } from 'lucide-re
 import {
   buildPdfHtml,
   generatePdfBlob,
+  PDF_SERVER_HINT,
   downloadBlob,
   mdNameToPdf,
   getPdfGenerationOptions,
@@ -52,7 +53,7 @@ export function StyleSidebar({ onOpenFineTune }) {
       setDownloadSuccess(true)
       setTimeout(() => setDownloadSuccess(false), 2000)
     } catch (err) {
-      alert(`Export failed: ${err.message}\n\nMake sure the PDF server is running:\ncd server && node server.js`)
+      alert(`Export failed: ${err.message}\n\n${PDF_SERVER_HINT}`)
     } finally {
       setIsExporting(false)
     }
@@ -158,8 +159,7 @@ export function StyleSidebar({ onOpenFineTune }) {
         <div className="style-sidebar-section">
           <div className="section-header">
             <div className="section-title">
-              <Palette size={14} />
-              <span>Color Themes</span>
+              <span>COLOURS</span>
             </div>
           </div>
           <ColorPalettePicker
